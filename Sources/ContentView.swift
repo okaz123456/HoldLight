@@ -18,7 +18,7 @@ struct ContentView: View {
                         .toolbar {
                             ToolbarItem(placement: .topBarLeading) {
                                 Button("閉じる") {
-                                    if model.holds.isEmpty {
+                                    if model.holds.isEmpty && model.comments.isEmpty && model.grade == .none {
                                         self.model = nil
                                     } else {
                                         showCloseConfirm = true
@@ -57,7 +57,7 @@ struct ContentView: View {
                 .foregroundStyle(.tint)
             Text("HoldLight")
                 .font(.largeTitle.bold())
-            Text("壁の写真でホールドをタップすると、\n選んだホールド以外がグレーになります。")
+            Text("壁の写真でホールドを選ぶと、\n選んだホールド以外がグレーになります。\nスタート・ゴール、グレード、コメントも付けられます。")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 

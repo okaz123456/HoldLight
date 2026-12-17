@@ -78,12 +78,15 @@ final class HoldRenderer: @unchecked Sendable {
         blend.maskImage = softMask
         var result: CIImage = blend.outputImage ?? original
 
-        // 縁取り:マスクの輪郭だけを取り出して色を塗る
+        // 縁取り:ホールドの外側だけに細い線を描く(ホールドの中は隠さない)
         if settings.outline {
-            let edge = CIFilter.morphologyGradient()
-            edge.inputImage = hardMask.clampedToExtent()
-            edge.radius = Float(max(2.0, Double(extent.width) / 400.0))
-            if let edges = edge.outputImage?.cropped(to: extent) {
+            let grow = CIFilter.morphologyMaximum()
+            grow.inputImage = hardMask.clampedToExtent()
+            grow.radius = Float(max(1.5, Double(extent.width) / 600.0))
+            let difference = CIFilter.differenceBlendMode()
+            difference.inputImage = grow.outputImage?.cropped(to: extent)
+            difference.backgroundImage = hardMask
+            if let edges = difference.outputImage?.cropped(to: extent) {
                 let colorImage = CIImage(color: settings.outlineColor.ciColor).cropped(to: extent)
                 let outline = CIFilter.blendWithMask()
                 outline.inputImage = colorImage
